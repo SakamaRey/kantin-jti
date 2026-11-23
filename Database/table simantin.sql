@@ -49,3 +49,83 @@ INSERT INTO menu (nama_menu, deskripsi, harga, gambar, tersedia) VALUES
     ('Paket 3', 'Nasi + Ayam Bawang Krispi',                   10000, 'paket-3.jpg',true),
     ('Paket 5', 'Nasi + Ayam Pedas Kemangi + Telur',           10000, 'paket-1.jpg', true),
     ('Paket 4', 'Mie Pangsit + Ayam Kecap + Sayur',            15000, 'paket-4.jpg', true);
+
+
+--menambahkan kolom baru pada users
+ALTER TABLE users
+ADD COLUMN IF NOT EXISTS security_question VARCHAR(255),
+ADD COLUMN IF NOT EXISTS security_answer VARCHAR(255),
+ADD COLUMN IF NOT EXISTS no_hp varchar(15);
+
+--Menambahkan nilai true pada tabel menu
+ALTER TABLE menu ALTER COLUMN tersedia SET DEFAULT TRUE;
+
+
+-- 1. Constraint aturan dasar pada item_pesanan dan pesanan
+ALTER TABLE pesanan
+    ADD CONSTRAINT uq_pesanan_kode UNIQUE (kode),
+    ADD CONSTRAINT chk_pesanan_total CHECK (total >= 0);
+
+ALTER TABLE item_pesanan
+    ADD CONSTRAINT chk_item_jumlah CHECK (jumlah > 0 AND jumlah <= 20),
+    ADD CONSTRAINT chk_item_harga CHECK (harga >= 0);
+
+-- 2. Fungsi Trigger: Cek ketersediaan menu & kunci harga asli dari tabel menu
+CREATE OR REPLACE FUNCTION fn_validasi_item_pesanan()
+RETURNS TRIGGER AS $$
+DECLARE
+    v_tersedia BOOLEAN;
+    v_harga_asli NUMERIC;
+    v_nama_menu TEXT;
+BEGIN
+    -- Kunci baris menu sebentar agar tidak bentrok jika admin sedang mematikan menu
+    SELECT tersedia, harga, nama_menu
+    INTO v_tersedia, v_harga_asli, v_nama_menu
+    FROM menu
+    WHERE id_menu = NEW.id_menu
+    FOR SHARE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Menu dengan ID % tidak ditemukan.', NEW.id_menu;
+    END IF;
+
+    IF v_tersedia IS NOT TRUE THEN
+        RAISE EXCEPTION 'Maaf, menu "%" baru saja habis atau dinonaktifkan.', v_nama_menu;
+    END IF;
+
+    -- Pastikan harga yang masuk selalu harga resmi terbaru dari tabel menu
+    NEW.harga := v_harga_asli;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_before_insert_item_pesanan
+BEFORE INSERT ON item_pesanan
+FOR EACH ROW
+EXECUTE FUNCTION fn_validasi_item_pesanan();
+
+-- 3. Fungsi Trigger: Hitung ulang total pesanan otomatis di tabel pesanan
+CREATE OR REPLACE FUNCTION fn_update_total_pesanan()
+RETURNS TRIGGER AS $$
+DECLARE
+    v_id_pesanan INT;
+BEGIN
+    v_id_pesanan := COALESCE(NEW.id_pesanan, OLD.id_pesanan);
+
+    UPDATE pesanan
+    SET total = COALESCE((
+        SELECT SUM(jumlah * harga)
+        FROM item_pesanan
+        WHERE id_pesanan = v_id_pesanan
+    ), 0)
+    WHERE id_pesanan = v_id_pesanan;
+
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_after_change_item_pesanan
+AFTER INSERT OR UPDATE OR DELETE ON item_pesanan
+FOR EACH ROW
+EXECUTE FUNCTION fn_update_total_pesanan();
