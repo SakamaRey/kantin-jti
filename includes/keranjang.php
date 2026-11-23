@@ -112,6 +112,15 @@ function buat_pesanan(PDO $pdo, $penggunaId)
         }
 
         $pdo->commit();
+    } catch (PDOException $e) {
+        $pdo->rollBack();
+        // Jika error berasal dari RAISE EXCEPTION trigger PostgreSQL (SQLSTATE P0001)
+        if ($e->getCode() === 'P0001') {
+            // Ambil pesan bersih setelah "ERROR: "
+            $pesan = preg_replace('/^.*ERROR:\s*/s', '', $e->getMessage());
+            throw new RuntimeException(trim(explode("\n", $pesan)[0]));
+        }
+        throw $e;
     } catch (Throwable $e) {
         $pdo->rollBack();
         throw $e;
