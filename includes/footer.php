@@ -1,6 +1,8 @@
     </main>
 
-    <?php if (!($polos ?? false)): ?>
+    <?php if ($admin ?? false): ?>
+        <?php require __DIR__ . '/nav-admin.php'; ?>
+    <?php elseif (!($polos ?? false)): ?>
     <?php if (!($tanpaBar ?? false)): ?>
     <?php
     // Ringkasan keranjang untuk bar di bawah (kosong jika belum login)

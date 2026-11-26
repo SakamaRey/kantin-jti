@@ -113,11 +113,14 @@ function csrf_valid()
 function masukkan_session($users)
 {
     session_regenerate_id(true); // ganti ID session agar tidak bisa dibajak
-    $_SESSION['users'] = [
-        'users_id'       => (int) $users['users_id'],
+    $data = [
+        'users_id' => (int) $users['users_id'],
         'username' => $users['username'],
-        'role'    => $users['role'],
+        'role'     => $users['role'],
     ];
+    // Admin dan pelanggan punya tempat sendiri-sendiri di session
+    $kunci = $users['role'] === 'admin' ? 'admin' : 'users';
+    $_SESSION[$kunci] = $data;
 }
 
 // Fungsi keranjang belanja
@@ -138,4 +141,18 @@ function tanggal_pendek($waktu)
 // function pertanyaan untuk users
 function normalisasi_jawaban($teks) {
     return mb_strtolower(trim((string) $teks), 'UTF-8');
+}
+
+// Pasang di halaman admin: hanya akun dengan role 'admin' yang boleh masuk.
+function wajib_admin()
+{
+    $users = pengguna_saat_ini();
+    if ((pengguna_admin()['role'] ?? '') !== 'admin') {
+        alihkan('admin/login.php');
+    }
+}
+
+function pengguna_admin()
+{
+    return $_SESSION['admin'] ?? null;
 }

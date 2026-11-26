@@ -7,6 +7,8 @@ $judul      = $judul      ?? 'Kantin JTI';
 $tampilCari = $tampilCari ?? false;
 $polos      = $polos      ?? false;
 $aktif      = $aktif      ?? 'home';
+$admin      = $admin      ?? false;   // true untuk halaman admin (navigasi bawah admin)
+$kelasHalaman = $kelasHalaman ?? '';  // kelas CSS tambahan untuk <main>
 $users   = pengguna_saat_ini();
 ?>
 <!DOCTYPE html>
@@ -23,7 +25,7 @@ $users   = pengguna_saat_ini();
 </head>
 <body>
 
-    <?php if (!$polos): ?>
+    <?php if (!$polos && !$admin): ?>
     <header class="header">
         <div class="wadah header-isi">
             <a href="<?= e(url('index.php')) ?>" class="logo">Kantin JTI</a>
@@ -51,4 +53,4 @@ $users   = pengguna_saat_ini();
     </header>
     <?php endif; ?>
 
-    <main class="wadah <?= $polos ? 'tengah' : '' ?>">
+    <main class="wadah <?= $polos ? 'tengah' : '' ?> <?= e($kelasHalaman) ?>">

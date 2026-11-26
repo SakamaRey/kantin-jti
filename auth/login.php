@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
 
     // Boleh login memakai username ATAU email
-    $stmt = $pdo->prepare('SELECT * FROM users WHERE username = ? OR email = ?');
+    $stmt = $pdo->prepare("SELECT * FROM users WHERE (username = ? OR email = ?) AND role = 'pelanggan'");
     $stmt->execute([$username, $username]);
     $users = $stmt->fetch();
 
