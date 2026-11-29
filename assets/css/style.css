@@ -1591,3 +1591,12 @@ main.halaman-admin {
 main.dengan-bar-tambah {
     padding-bottom: 200px;
 }
+
+/* ---------- Katalog pelanggan: menu habis tampil redup ---------- */
+.kartu-menu.habis > * {
+    opacity: 0.4;
+}
+
+.kartu-menu.habis .tombol-tambah {
+    cursor: not-allowed;
+}
