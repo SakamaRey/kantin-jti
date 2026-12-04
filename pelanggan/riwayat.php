@@ -4,6 +4,8 @@ require __DIR__ . '/../includes/fungsi.php';
 
 wajib_login();
 
+kadaluarsakan_pesanan($pdo);
+
 // Riwayat = menu yang sudah dibeli pada pesanan yang diterima admin, terbaru di atas.
 $stmt = $pdo->prepare(
     "SELECT m.nama_menu AS nama, p.create_pesanan AS dibuat_pada, i.jumlah * i.harga AS nominal

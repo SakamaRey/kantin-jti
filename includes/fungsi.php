@@ -6,6 +6,24 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// Semua jam di aplikasi memakai Waktu Indonesia Barat.
+date_default_timezone_set('Asia/Jakarta');
+
+// Batas toleransi (menit) setelah jam ambil sebelum pesanan dianggap hangus.
+const BATAS_TELAT_AMBIL_MENIT = 30;
+
+// Batalkan otomatis pesanan yang sudah lewat jam ambil + toleransi
+function kadaluarsakan_pesanan(PDO $pdo)
+{
+    $stmt = $pdo->prepare(
+        "UPDATE pesanan
+         SET status = 'dibatalkan'
+         WHERE status IN ('menunggu', 'diterima')
+           AND (DATE(create_pesanan) + jam_ambil) < CAST(? AS timestamp)"
+    );
+    $stmt->execute([date('Y-m-d H:i:s', time() - BATAS_TELAT_AMBIL_MENIT * 60)]);
+}
+
 // Cegah kode HTML/JS dari data masuk ke halaman (keamanan XSS).
 function e($teks)
 {

@@ -7,6 +7,8 @@ wajib_login();
 // Ambil ID pesanan dari URL secara aman (?id= ATAU ?id_pesanan=)
 $idPesanan = (int) ($_GET['id'] ?? $_GET['id_pesanan'] ?? 0);
 
+kadaluarsakan_pesanan($pdo);
+
 // PERBAIKAN: Mengubah id & pengguna_id menjadi id_pesanan & users_id
 $stmt = $pdo->prepare('SELECT * FROM pesanan WHERE id_pesanan = ? AND users_id = ?');
 $stmt->execute([$idPesanan, pengguna_saat_ini()['users_id']]);

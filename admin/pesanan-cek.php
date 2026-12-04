@@ -11,6 +11,8 @@ if ((pengguna_admin()['role'] ?? '') !== 'admin') {
     exit;
 }
 
+kadaluarsakan_pesanan($pdo);
+
 $baris = $pdo->query(
     "SELECT COUNT(*) AS jumlah, COALESCE(MAX(id_pesanan), 0) AS terakhir FROM pesanan WHERE status = 'menunggu'"
 )->fetch();

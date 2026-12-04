@@ -14,6 +14,9 @@ if (!$users) {
     exit;
 }
 
+// Batalkan dulu pesanan yang sudah lewat jam ambil, supaya status yang dikirim selalu terbaru
+kadaluarsakan_pesanan($pdo);
+
 // Hanya pesanan milik pengguna yang sedang login
 $stmt = $pdo->prepare('SELECT status FROM pesanan WHERE id_pesanan = ? AND users_id = ?');
 $stmt->execute([(int) ($_GET['id'] ?? 0), $users['users_id']]);

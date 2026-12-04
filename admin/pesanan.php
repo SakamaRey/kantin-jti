@@ -29,6 +29,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && csrf_valid()) {
     alihkan('admin/pesanan.php');
 }
 
+$namaDiterima = $_SESSION['nama_diterima'] ?? '';
+$pesanAdmin   = $_SESSION['pesan_admin'] ?? '';
+unset($_SESSION['nama_diterima'], $_SESSION['pesan_admin']);
+
+// Pesanan yang lewat jam ambil otomatis dibatalkan
+kadaluarsakan_pesanan($pdo);
+
 $kodeDiterima = $_SESSION['kode_diterima'] ?? '';
 unset($_SESSION['kode_diterima']);
 
