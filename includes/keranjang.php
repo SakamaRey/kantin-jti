@@ -11,6 +11,18 @@ function slot_jam()
     return $slot;
 }
 
+const JEDA_SIAP_MENIT = 15;
+
+function slot_jam_tersedia()
+{
+    $batas = (int) date('H') * 60 + (int) date('i') + JEDA_SIAP_MENIT;
+
+    return array_values(array_filter(slot_jam(), function ($jam) use ($batas) {
+        [$h, $m] = array_map('intval', explode(':', $jam));
+        return $h * 60 + $m >= $batas;
+    }));
+}
+
 // Tambah (+1) atau kurangi (-1) jumlah satu menu. Jumlah 0 berarti dihapus dari keranjang.
 function keranjang_ubah($menuId, $selisih)
 {
@@ -78,7 +90,15 @@ function buat_pesanan(PDO $pdo, $penggunaId)
         throw new RuntimeException('Keranjang masih kosong.');
     }
 
-    $jamAmbil = $_SESSION['jam_ambil'] ?? '12:00';
+    $jamAmbil = $_SESSION['jam_ambil'] ?? '';
+
+    $slotTersedia = slot_jam_tersedia();
+    if (!$slotTersedia) {
+        throw new RuntimeException('Maaf, kantin sudah tidak menerima pesanan untuk hari ini (jam ambil terakhir 14.00).');
+    }
+    if (!in_array($jamAmbil, $slotTersedia, true)) {
+        throw new RuntimeException('Jam ambil yang dipilih sudah lewat. Silakan pilih jam ambil lain.');
+    }
 
     // Transaksi: pesanan dan semua itemnya tersimpan semua, atau tidak sama sekali.
     $pdo->beginTransaction();
