@@ -2,7 +2,14 @@
 require __DIR__ . '/../config/koneksi.php';
 require __DIR__ . '/../includes/fungsi.php';
 
-if (pengguna_saat_ini()) {
+$dariAdmin    = (($_GET['asal'] ?? $_POST['asal'] ?? '') === 'admin');
+$halamanLogin = $dariAdmin ? 'admin/login.php' : 'auth/login.php';
+$peranTarget  = $dariAdmin ? 'admin' : 'pelanggan';
+
+if ($dariAdmin && (pengguna_admin()['role'] ?? '') === 'admin') {
+    alihkan('admin/pesanan.php');
+}
+if (!$dariAdmin && pengguna_saat_ini()) {
     alihkan('pelanggan/profil.php');
 }
 
@@ -30,8 +37,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$errors) {
-        $stmt = $pdo->prepare('SELECT users_id, security_question, security_answer FROM users WHERE email = ? AND username = ?');
-        $stmt->execute([$email, $username]);
+        $stmt = $pdo->prepare('SELECT users_id, security_question, security_answer FROM users WHERE email = ? AND username = ? AND role = ?');
+        $stmt->execute([$email, $username, $peranTarget]);
         $akun = $stmt->fetch();
         $id   = $akun['users_id'] ?? null;
 
@@ -49,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([password_hash($baru, PASSWORD_DEFAULT), $id]);
 
             $_SESSION['pesan_sukses'] = 'Password berhasil direset. Silakan login.';
-            alihkan('auth/login.php');
+            alihkan($halamanLogin);
         }
     }
 
@@ -59,14 +66,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$judul = 'Lupa Password';
+$judul = $dariAdmin ? 'Lupa Password Admin' : 'Lupa Password';
 $polos = true;
 $skrip = ['lihat-password.js'];
 require __DIR__ . '/../includes/header.php';
 ?>
     <div class="kartu-auth">
 
-        <h1 class="judul-auth">Lupa Password</h1>
+        <h1 class="judul-auth"><?= $dariAdmin ? 'Lupa Password Admin' : 'Lupa Password' ?></h1>
 
         <?php if ($errors): ?>
             <div class="pesan-error" role="alert">
@@ -80,6 +87,7 @@ require __DIR__ . '/../includes/header.php';
 
         <form method="post">
             <input type="hidden" name="csrf" value="<?= e(token_csrf()) ?>">
+            <input type="hidden" name="asal" value="<?= $dariAdmin ? 'admin' : 'pelanggan' ?>">
             <input type="hidden" name="langkah" value="<?= $pertanyaan === null ? '1' : '2' ?>">
             <?php if ($pertanyaan !== null): ?>
                 <input type="hidden" name="pertanyaan" value="<?= e($pertanyaan) ?>">
@@ -107,7 +115,7 @@ require __DIR__ . '/../includes/header.php';
 
             <div class="aksi-auth">
                 <button type="submit" class="tombol"><?= $pertanyaan === null ? 'Lanjut' : 'Reset Password' ?></button>
-                <a href="<?= e(url('auth/login.php')) ?>" class="tombol tombol-sekunder">Batal</a>
+                <a href="<?= e(url($halamanLogin)) ?>" class="tombol tombol-sekunder">Batal</a>
             </div>
         </form>
 

@@ -70,7 +70,7 @@ require __DIR__ . '/../includes/header.php';
 
             <?php input_password('password', 'Password', 'contoh: Carmen****'); ?>
 
-            <p class="lupa-password"><a href="<?= e(url('auth/lupa-password.php')) ?>">Lupa Password?</a></p>
+            <p class="lupa-password"><a href="<?= e(url('auth/lupa-password.php?asal=admin')) ?>">Lupa Password?</a></p>
 
             <div class="aksi-auth">
                 <button type="submit" class="tombol">LOGIN</button>
