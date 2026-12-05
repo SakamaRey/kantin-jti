@@ -1,0 +1,10 @@
+{
+  "name": "simantin/kantin-jti",
+  "description": "Aplikasi pemesanan Kantin JTI",
+  "type": "project",
+  "require": {
+    "php": "^8.2",
+    "ext-pdo": "*",
+    "ext-pdo_pgsql": "*"
+  }
+}
