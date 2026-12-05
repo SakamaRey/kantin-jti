@@ -174,3 +174,97 @@ function pengguna_admin()
 {
     return $_SESSION['admin'] ?? null;
 }
+
+// Hitung rentang tanggal dan label periode laporan (harian | mingguan | bulanan).
+function hitung_periode_laporan($periode, $tanggal)
+{
+    date_default_timezone_set('Asia/Jakarta');
+
+    $periode = (string) $periode;
+    if (!in_array($periode, ['harian', 'mingguan', 'bulanan'], true)) {
+        $periode = 'harian';
+    }
+
+    $tanggal = (string) $tanggal;
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
+        $tanggal = '';
+    } else {
+        $cek = DateTimeImmutable::createFromFormat('Y-m-d', $tanggal);
+        if (!$cek || $cek->format('Y-m-d') !== $tanggal) {
+            $tanggal = '';
+        }
+    }
+
+    $namaBulan = [
+        1  => 'Januari',
+        2  => 'Februari',
+        3  => 'Maret',
+        4  => 'April',
+        5  => 'Mei',
+        6  => 'Juni',
+        7  => 'Juli',
+        8  => 'Agustus',
+        9  => 'September',
+        10 => 'Oktober',
+        11 => 'November',
+        12 => 'Desember',
+    ];
+
+    if ($periode === 'mingguan') {
+        $acuan  = new DateTimeImmutable($tanggal !== '' ? $tanggal : date('Y-m-d'));
+        $hariKe = (int) $acuan->format('N'); // 1 (Senin) .. 7 (Minggu)
+        $awal   = $acuan->modify('-' . ($hariKe - 1) . ' days');
+        $akhir  = $awal->modify('+6 days');
+        $tglAwal  = $awal->format('Y-m-d');
+        $tglAkhir = $akhir->format('Y-m-d');
+
+        return [
+            'periode'  => 'mingguan',
+            'tanggal'  => $acuan->format('Y-m-d'),
+            'awal'     => $tglAwal,
+            'akhir'    => $tglAkhir,
+            'aktif'    => true,
+            'judul'    => 'Mingguan',
+            'label'    => 'Mingguan (' . tanggal_pendek($tglAwal) . ' s.d. ' . tanggal_pendek($tglAkhir) . ')',
+        ];
+    }
+
+    if ($periode === 'bulanan') {
+        $acuan    = new DateTimeImmutable($tanggal !== '' ? $tanggal : date('Y-m-d'));
+        $tglAwal  = $acuan->modify('first day of this month')->format('Y-m-d');
+        $tglAkhir = $acuan->modify('last day of this month')->format('Y-m-d');
+        $bulan    = $namaBulan[(int) $acuan->format('n')] . ' ' . $acuan->format('Y');
+
+        return [
+            'periode'  => 'bulanan',
+            'tanggal'  => $acuan->format('Y-m-d'),
+            'awal'     => $tglAwal,
+            'akhir'    => $tglAkhir,
+            'aktif'    => true,
+            'judul'    => 'Bulanan',
+            'label'    => 'Bulanan (' . $bulan . ')',
+        ];
+    }
+
+    if ($tanggal !== '') {
+        return [
+            'periode'  => 'harian',
+            'tanggal'  => $tanggal,
+            'awal'     => $tanggal,
+            'akhir'    => $tanggal,
+            'aktif'    => true,
+            'judul'    => 'Harian',
+            'label'    => 'Harian (' . tanggal_pendek($tanggal) . ')',
+        ];
+    }
+
+    return [
+        'periode'  => 'harian',
+        'tanggal'  => '',
+        'awal'     => null,
+        'akhir'    => null,
+        'aktif'    => false,
+        'judul'    => '',
+        'label'    => 'Semua Periode',
+    ];
+}
