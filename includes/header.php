@@ -3,20 +3,21 @@
 //   $judul      judul tab browser
 //   $tampilCari true jika kolom pencarian ingin ditampilkan
 //   $polos      true untuk halaman tanpa navigasi (login, daftar)
-$judul      = $judul      ?? 'Kantin JTI';
-$tampilCari = $tampilCari ?? false;
-$polos      = $polos      ?? false;
-$aktif      = $aktif      ?? 'home';
-$admin      = $admin      ?? false;   // true untuk halaman admin (navigasi bawah admin)
-$kelasHalaman = $kelasHalaman ?? '';  // kelas CSS tambahan untuk <main>
-$users   = pengguna_saat_ini();
+$judul        = $judul        ?? 'Kantin JTI';
+$tampilCari   = $tampilCari   ?? false;
+$polos        = $polos        ?? false;
+$aktif        = $aktif        ?? 'home';
+$admin        = $admin        ?? false;
+$kelasHalaman = $kelasHalaman ?? '';
+$users        = pengguna_saat_ini();
+$akunAdmin    = pengguna_admin();
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($judul) ?> | Kantin JTI</title>
+    <title><?= e($judul) ?><?= $admin ? ' (Admin)' : '' ?> | Kantin JTI</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,10 +26,26 @@ $users   = pengguna_saat_ini();
 </head>
 <body>
 
-    <?php if (!$polos && !$admin): ?>
+    <?php if ($admin && !$polos): ?>
+    <header class="header-admin">
+        <div class="header-admin-isi">
+            <div class="brand-admin">
+                <span class="badge-admin">ADMIN</span>
+                <span class="nama-brand-admin">Kantin JTI Polinema</span>
+            </div>
+            <a href="<?= e(url('admin/logout.php')) ?>" class="tombol-logout">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9.5" r="3"/><path d="M6.5 18c1.2-2.4 3.2-3.5 5.5-3.5s4.3 1.1 5.5 3.5"/></svg>
+                LOG OUT
+            </a>
+        </div>
+    </header>
+    <?php elseif (!$polos): ?>
     <header class="header">
         <div class="wadah header-isi">
-            <a href="<?= e(url('index.php')) ?>" class="logo">Kantin JTI</a>
+            <a href="<?= e(url('index.php')) ?>" class="logo">
+                Kantin JTI
+                <span class="sub-logo">Polinema</span>
+            </a>
 
             <nav class="nav-atas" aria-label="Navigasi utama">
                 <a href="<?= e(url('index.php')) ?>" class="<?= $aktif === 'home' ? 'aktif' : '' ?>">Home</a>
