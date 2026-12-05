@@ -2,8 +2,8 @@
 require __DIR__ . '/config/koneksi.php';
 require __DIR__ . '/includes/fungsi.php';
 
-// Ambil semua menu yang tersedia dari database
-$daftarMenu = $pdo->query('SELECT * FROM menu ORDER BY id_menu')->fetchAll();
+// Ambil semua menu: yang tersedia tampil lebih dulu, yang habis tetap muncul di bawah
+$daftarMenu = $pdo->query('SELECT * FROM menu ORDER BY tersedia DESC, id_menu ASC')->fetchAll();
 
 $judul      = 'Menu';
 $tampilCari = true;
@@ -23,19 +23,26 @@ require __DIR__ . '/includes/header.php';
 
         <section class="grid-menu" id="daftar-menu">
             <?php foreach ($daftarMenu as $menu): ?>
-                <article class="kartu-menu<?= $menu['tersedia'] ? '' : ' habis' ?>" data-cari>
-                    <img src="<?= e(aset('images/' . $menu['gambar'])) ?>" alt="<?= e($menu['nama_menu']) ?>" width="96" height="96">
+                <?php $tersedia = (bool) $menu['tersedia']; ?>
+                <article class="kartu-menu <?= $tersedia ? '' : 'tidak-tersedia' ?>" data-cari>
+                    <div class="bungkus-foto">
+                        <img src="<?= e(aset('images/' . $menu['gambar'])) ?>" alt="<?= e($menu['nama_menu']) ?>" width="96" height="96">
+                    </div>
                     <h3><?= e($menu['nama_menu']) ?></h3>
                     <p class="deskripsi"><?= e($menu['deskripsi']) ?></p>
                     <div class="baris-harga">
                         <p class="harga"><?= e(rupiah($menu['harga'])) ?></p>
 
-                        <!-- Tombol tambah: dikirim ke pelanggan/keranjang-proses.php -->
-                        <form method="post" action="<?= e(url('pelanggan/keranjang-proses.php')) ?>">
-                            <input type="hidden" name="csrf" value="<?= e(token_csrf()) ?>">
-                            <input type="hidden" name="aksi" value="tambah:<?= (int) $menu['id_menu'] ?>">
-                            <button type="submit" class="tombol-tambah" <?= $menu['tersedia'] ? '' : 'disabled' ?> aria-label="Tambah <?= e($menu['nama_menu']) ?> ke keranjang">+</button>
-                        </form>
+                        <?php if ($tersedia): ?>
+                            <!-- Tombol tambah: dikirim ke pelanggan/keranjang-proses.php -->
+                            <form method="post" action="<?= e(url('pelanggan/keranjang-proses.php')) ?>">
+                                <input type="hidden" name="csrf" value="<?= e(token_csrf()) ?>">
+                                <input type="hidden" name="aksi" value="tambah:<?= (int) $menu['id_menu'] ?>">
+                                <button type="submit" class="tombol-tambah" aria-label="Tambah <?= e($menu['nama_menu']) ?> ke keranjang">+</button>
+                            </form>
+                        <?php else: ?>
+                            <button type="button" class="tombol-tambah" disabled aria-label="<?= e($menu['nama_menu']) ?> tidak tersedia">+</button>
+                        <?php endif; ?>
                     </div>
                 </article>
             <?php endforeach; ?>
