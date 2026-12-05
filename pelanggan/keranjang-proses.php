@@ -21,7 +21,7 @@ if (isset($_POST['catatan']) && is_array($_POST['catatan'])) {
         }
     }
 }
-if (isset($_POST['jam_ambil']) && in_array($_POST['jam_ambil'], slot_jam(), true)) {
+if (isset($_POST['jam_ambil']) && in_array($_POST['jam_ambil'], slot_jam_tersedia(), true)) {
     $_SESSION['jam_ambil'] = $_POST['jam_ambil'];
 }
 

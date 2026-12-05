@@ -27,7 +27,7 @@ $stmtItem = $pdo->prepare(
 $stmtItem->execute([$pesanan['id_pesanan']]);
 $daftarItem = $stmtItem->fetchAll();
 
-$status       = $pesanan['status']; 
+$status       = $pesanan['status']; // menunggu | diterima | ditolak | dibatalkan | selesai
 $belumDiambil = in_array($status, ['menunggu', 'diterima'], true);
 $jamAmbil     = date('H.i', strtotime($pesanan['jam_ambil']));
 $batasAmbil   = date('H.i', strtotime($pesanan['jam_ambil']) + BATAS_TELAT_AMBIL_MENIT * 60);

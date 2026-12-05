@@ -55,10 +55,7 @@ require __DIR__ . '/../includes/header.php';
                 <input type="text" id="username" name="username" value="<?= e($username) ?>" placeholder="contoh: Carmenita" required>
             </div>
 
-            <div class="field">
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password" placeholder="contoh: Carmen****" required>
-            </div>
+            <?php input_password('password', 'Password', 'contoh: Carmen****'); ?>
 
             <p class="lupa-password"><a href="<?= e(url('auth/lupa-password.php')) ?>">Lupa Password?</a></p>
             <div class="aksi-auth">

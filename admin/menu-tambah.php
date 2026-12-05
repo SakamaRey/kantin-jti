@@ -94,15 +94,15 @@ require __DIR__ . '/../includes/header.php';
             <?php endif; ?>
 
             <label>Masukkan Nama Paket
-                <input type="text" name="nama" maxlength="20" required value="<?= e($nilai['nama']) ?>">
+                <input type="text" name="nama" maxlength="20" placeholder="contoh: Paket 6" required value="<?= e($nilai['nama']) ?>">
             </label>
 
             <label>Masukkan Deskripsi Paket
-                <textarea name="deskripsi" maxlength="150" required><?= e($nilai['deskripsi']) ?></textarea>
+                <textarea name="deskripsi" maxlength="150" placeholder="contoh: Nasi + Ayam Bakar + Lalapan + Sambal" required><?= e($nilai['deskripsi']) ?></textarea>
             </label>
 
             <label>Masukkan Harga Paket
-                <input type="number" name="harga" min="1" max="1000000" step="1" inputmode="numeric" required value="<?= e($nilai['harga']) ?>">
+                <input type="number" name="harga" min="1" max="1000000" step="1" inputmode="numeric" placeholder="contoh: 15000" required value="<?= e($nilai['harga']) ?>">
             </label>
 
             <div class="label-foto">Masukkan Foto Paket
@@ -111,7 +111,7 @@ require __DIR__ . '/../includes/header.php';
                     <img id="pratinjau" alt="Pratinjau foto" hidden>
                     <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required aria-label="Foto paket">
                 </label>
-                <span class="petunjuk-foto">JPG, PNG, atau WebP. Maksimal 2 MB.</span>
+                <span class="petunjuk-foto">JPG, PNG, atau WebP Maksimal 500 KB.</span>
             </div>
 
             <button type="submit" class="tombol">Simpan</button>
