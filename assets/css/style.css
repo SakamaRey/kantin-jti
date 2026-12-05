@@ -1,13 +1,9 @@
-/* ==========================================================
-   Kantin JTI - style.css
-   Urutan isi file:
-   1. Variabel (warna, font)   2. Reset & dasar
-   ========================================================== */
+/* Kantin JTI - style.css */
 
 /* ---------- 1. Variabel ---------- */
 /* Ubah warna di sini, seluruh halaman ikut berubah. */
 :root {
-    --warna-latar: #755250;
+    --warna-latar: #654543;
     --warna-utama: #b14a21;
     --warna-utama-terang: #c95d2f;
     --warna-krem: #f0e5df;
@@ -15,6 +11,11 @@
     --warna-nav: #e1d2cb;
     --warna-teks: #6e4c42;
     --warna-gelap: #3f2a27;
+
+    --warna-bahaya: #c81100; /* merah: error, batal, tolak */
+    --warna-sukses: #0b6b35; /* hijau tua: terima, saklar on */
+    --warna-lunas: #1f7a3e; /* hijau: pembayaran selesai */
+    --warna-redup: #9e8a85; /* abu: nonaktif / dibatalkan */
 
     --font-judul: "Almendra", Georgia, serif;
     --font-isi: "Poppins", system-ui, sans-serif;
@@ -33,7 +34,11 @@
 
 body {
     min-height: 100vh;
-    background: var(--warna-latar);
+    background-color: var(--warna-latar);
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M0 30 A30 30 0 0 1 60 30 M-30 60 A30 30 0 0 1 30 60 M30 60 A30 30 0 0 1 90 60' fill='none' stroke='%23f0e5df' stroke-opacity='0.09' stroke-width='1.2'/%3E%3C/svg%3E"),
+        linear-gradient(180deg, #785451 0%, #573a38 100%);
+    background-attachment: fixed;
     color: var(--warna-teks);
     font-family: var(--font-isi);
     line-height: 1.5;
@@ -61,9 +66,25 @@ button {
     background: none;
 }
 
-/* ==========================================================
-   3. Tata letak umum & header
-   ========================================================== */
+/* Gaya dasar semua ikon garis (SVG); ukuran & warna diatur per ikon */
+.nav-bawah svg,
+.lihat-password svg,
+.ikon-status svg,
+.tombol-logout svg,
+.ikon-bar svg,
+.pesanan-aksi svg,
+.nav-admin svg,
+.cari-admin svg,
+.tombol-plus svg,
+.tombol-kembali svg,
+.kotak-foto svg,
+.tombol-edit-menu svg {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- 3. Tata letak umum & header ---------- */
 .wadah {
     width: 100%;
     max-width: var(--lebar-maks);
@@ -75,7 +96,7 @@ button {
     padding: 20px 0 12px;
 }
 
-/* Mobile: logo disembunyikan, hanya pencarian + tombol login */
+/* Mobile: logo di kiri, tombol login di kanan, pencarian di baris bawah */
 .header-isi {
     display: flex;
     flex-wrap: wrap;
@@ -84,15 +105,29 @@ button {
     gap: 14px;
 }
 
+/* Logo (mobile); versi desktop ada di bagian 5 */
 .logo {
-    display: none;
+    display: block;
+    margin-right: auto;
     font-family: var(--font-judul);
-    font-size: 28px;
-    color: var(--warna-utama);
+    font-size: 22px;
+    line-height: 1.05;
+    color: var(--warna-krem);
+}
+
+.logo .sub-logo {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--font-isi);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: var(--warna-taupe);
 }
 
 .nav-atas {
-    display: none; /* tampil di desktop (commit 5) */
+    display: none; /* tampil di desktop (lihat bagian 5) */
 }
 
 .pencarian {
@@ -149,9 +184,7 @@ button {
     color: #fff;
 }
 
-/* ==========================================================
-   4. Kartu menu & grid
-   ========================================================== */
+/* ---------- 4. Kartu menu & grid ---------- */
 .grid-menu {
     display: grid;
     grid-template-columns: repeat(2, 1fr); /* mobile: 2 kolom */
@@ -159,11 +192,15 @@ button {
     padding-bottom: 40px;
 }
 
-.kartu-menu {
-    padding: 12px;
+.kartu-menu,
+.kartu-menu-admin {
     border-radius: 24px;
     background: var(--warna-krem);
     text-align: center;
+}
+
+.kartu-menu {
+    padding: 12px;
     transition: transform 0.15s;
 }
 
@@ -171,7 +208,8 @@ button {
     transform: scale(0.98);
 }
 
-.kartu-menu img {
+.kartu-menu img,
+.kartu-menu-admin img {
     width: 96px;
     height: 96px;
     margin: 0 auto;
@@ -209,9 +247,7 @@ button {
     }
 }
 
-/* ==========================================================
-   5. Navigasi & bar keranjang
-   ========================================================== */
+/* ---------- 5. Navigasi & bar keranjang ---------- */
 
 /* Ruang kosong di bawah agar konten tidak tertutup bar */
 main {
@@ -272,11 +308,8 @@ main {
 .nav-bawah svg {
     width: 26px;
     height: 26px;
-    fill: none;
     stroke: currentColor;
     stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
 }
 
 .nav-bawah a.aktif {
@@ -286,7 +319,15 @@ main {
 /* Desktop: nav bawah & bar keranjang diganti navbar atas */
 @media (min-width: 768px) {
     .logo {
-        display: block;
+        margin-right: 0;
+        font-size: 28px;
+        color: var(--warna-utama);
+    }
+
+    .logo .sub-logo {
+        font-size: 16px;
+        letter-spacing: 3.2px;
+        color: var(--warna-gelap);
     }
 
     .header-isi {
@@ -295,12 +336,9 @@ main {
     }
 
     .nav-atas {
-        margin-right: auto;   
-    }
-
-    .nav-atas {
         display: flex;
         gap: 24px;
+        margin-right: auto;
         margin-left: 12px;
         font-weight: 500;
     }
@@ -340,29 +378,26 @@ main {
     }
 
     .header {
-        background: #b9a7a3;     
-        padding: 20px 0 20px;    
+        background: #b9a7a3;
+        padding: 20px 0 20px;
     }
 }
 
-/* ==========================================================
-   6. Pencarian
-   ========================================================== */
+/* ---------- 6. Pencarian ---------- */
 
 /* Pastikan atribut hidden selalu menyembunyikan elemen */
 [hidden] {
     display: none !important;
 }
 
-.pesan-kosong {
+.pesan-kosong,
+.riwayat-kosong {
     padding: 40px 0;
     color: var(--warna-krem);
     text-align: center;
 }
 
-/* ==========================================================
-   7. Halaman login & daftar
-   ========================================================== */
+/* ---------- 7. Halaman login & daftar ---------- */
 main.tengah {
     display: flex;
     flex-direction: column;
@@ -373,12 +408,16 @@ main.tengah {
     padding-bottom: 30px;
 }
 
-.judul-auth {
-    margin-bottom: 32px;
+.judul-auth,
+.judul-halaman {
     color: var(--warna-krem);
     font-family: var(--font-judul);
     font-size: 28px;
     font-weight: 400;
+}
+
+.judul-auth {
+    margin-bottom: 32px;
     line-height: 1.3;
     text-align: center;
 }
@@ -395,7 +434,8 @@ main.tengah {
     font-weight: 600;
 }
 
-.field input {
+.field input,
+.field select {
     width: 100%;
     padding: 14px 16px;
     border: 0;
@@ -428,19 +468,23 @@ main.tengah {
     text-transform: uppercase;
 }
 
-.tombol-sekunder {
-    background: var(--warna-taupe);
-    color: var(--warna-gelap);
-}
-
-.pesan-error {
+/* Kotak pesan error & sukses */
+.pesan-error,
+.pesan-sukses {
     margin-bottom: 16px;
     padding: 12px 16px;
     border-radius: 12px;
     background: var(--warna-krem);
-    color: #c81100;
     font-size: 14px;
     font-weight: 500;
+}
+
+.pesan-error {
+    color: var(--warna-bahaya);
+}
+
+.pesan-sukses {
+    color: #1f7a3a;
 }
 
 .pesan-error ul {
@@ -453,9 +497,7 @@ main.tengah {
     font-weight: 500;
 }
 
-/* ==========================================================
-   8. Pesan makanan: tombol tambah, keranjang, struk
-   ========================================================== */
+/* ---------- 8. Pesan makanan: tombol tambah, keranjang ---------- */
 
 /* Harga + tombol bulat "+" di kartu menu */
 .baris-harga {
@@ -483,10 +525,17 @@ main.tengah {
 /* Halaman keranjang */
 .judul-halaman {
     margin: 8px 0 20px;
-    color: var(--warna-krem);
-    font-family: var(--font-judul);
-    font-size: 28px;
-    font-weight: 400;
+}
+
+.atas-keranjang {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0 20px;
+}
+
+.atas-keranjang .judul-halaman {
+    margin: 0;
 }
 
 .keranjang-kosong {
@@ -500,6 +549,7 @@ main.tengah {
 
 .form-keranjang {
     max-width: 640px;
+    margin: 0 auto;
 }
 
 .daftar-keranjang {
@@ -510,17 +560,23 @@ main.tengah {
 }
 
 .item-keranjang {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 12px;
+    display: grid;
+    gap: 10px;
+    padding: 14px;
     border-radius: 20px;
     background: var(--warna-krem);
 }
 
+.item-keranjang-atas {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
 .item-keranjang img {
-    width: 64px;
-    height: 64px;
+    flex-shrink: 0;
+    width: 58px;
+    height: 58px;
     border-radius: 50%;
     object-fit: cover;
 }
@@ -535,25 +591,16 @@ main.tengah {
 }
 
 .item-harga {
-    margin-bottom: 6px;
     color: var(--warna-utama-terang);
     font-size: 12px;
 }
 
-.item-info input {
-    width: 100%;
-    padding: 8px 12px;
-    border: 0;
-    border-radius: 10px;
-    outline: 0;
-    background: var(--warna-taupe);
-    font-size: 12px;
-}
-
 .item-aksi {
-    display: grid;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
     gap: 8px;
-    justify-items: end;
 }
 
 .jumlah {
@@ -573,27 +620,21 @@ main.tengah {
     line-height: 1;
 }
 
-.tombol-hapus {
-    color: #c81100;
-    font-size: 11px;
-    font-weight: 600;
-    text-decoration: underline;
+.input-catatan-keranjang {
+    width: 100%;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 10px;
+    outline: 0;
+    background: var(--warna-taupe);
+    color: var(--warna-gelap);
+    font-size: 12px;
 }
 
 /* Tombol Simpan yang disembunyikan dari layar (tombol bawaan saat menekan Enter) */
 .tombol-bawaan {
     position: absolute;
     left: -9999px;
-}
-
-.field select {
-    width: 100%;
-    padding: 14px 16px;
-    border: 0;
-    border-radius: 12px;
-    outline: 0;
-    background: var(--warna-taupe);
-    font-size: 14px;
 }
 
 .ringkasan-total {
@@ -604,61 +645,14 @@ main.tengah {
     font-size: 18px;
 }
 
-/* Struk pesanan */
-.kartu-struk {
-    max-width: 440px;
-    margin: 20px auto;
-    padding: 24px;
-    border-radius: 24px;
-    background: var(--warna-krem);
+.aksi-keranjang {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
 }
 
-.kartu-struk h1 {
-    font-family: var(--font-judul);
-    font-size: 24px;
-    font-weight: 400;
-    text-align: center;
-}
-
-.kode-pesanan {
-    margin: 8px 0 2px;
-    color: var(--warna-utama);
-    font-size: 32px;
-    font-weight: 700;
-    text-align: center;
-}
-
-.status-pesanan {
-    margin-bottom: 16px;
-    font-size: 13px;
-    text-align: center;
-}
-
-.daftar-struk {
-    padding: 12px 0;
-    border-top: 1px dashed var(--warna-teks);
-    border-bottom: 1px dashed var(--warna-teks);
-    list-style: none;
-}
-
-.daftar-struk li {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 4px 0;
-    font-size: 14px;
-}
-
-.daftar-struk small {
-    display: block;
-    color: var(--warna-utama-terang);
-    font-size: 11px;
-}
-
-.baris-struk {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 10px;
+.cari-pesanan {
+    margin-bottom: 18px;
 }
 
 /* Tanda * merah pada isian wajib */
@@ -699,16 +693,13 @@ main.tengah {
 .lihat-password svg {
     width: 24px;
     height: 24px;
-    fill: none;
     stroke: var(--warna-teks);
     stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
 }
 
 /* Link "Lupa Password?" di halaman login */
 .lupa-password {
-    margin-top: -6px;      
+    margin-top: -6px;
     text-align: right;
     font-size: 11px;
     font-weight: 500;
@@ -749,9 +740,7 @@ main.tengah {
     font-weight: 600;
 }
 
-/* ==========================================================
-   10. Status pesanan & riwayat transaksi
-   ========================================================== */
+/* ---------- 9. Status pesanan & riwayat transaksi ---------- */
 
 /* Layar status: menunggu / diterima / ditolak */
 .layar-status {
@@ -788,11 +777,12 @@ main.tengah {
 .ikon-status svg {
     width: 44px;
     height: 44px;
-    fill: none;
     stroke: var(--warna-teks);
     stroke-width: 3.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+}
+
+.ikon-selesai svg {
+    stroke: var(--warna-lunas);
 }
 
 .kartu-status {
@@ -825,6 +815,105 @@ main.tengah {
     font-weight: 500;
 }
 
+.kode-kecil {
+    color: var(--warna-utama);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.status-belum {
+    color: var(--warna-gelap);
+    font-weight: 600;
+}
+
+.badge-belum-diambil {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: #e8d5cc;
+    color: var(--warna-gelap);
+}
+
+/* Diawali .kartu-status agar mengalahkan ".kartu-status p" */
+.kartu-status .badge-belum-diambil {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Status pembayaran selesai (bukti untuk ditunjukkan ke admin) */
+.badge-selesai {
+    display: inline-block;
+    margin-bottom: 6px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: #d8f3e1;
+    color: #155d2f;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+
+.kartu-status .badge-selesai {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.kode-bukti {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 6px 18px;
+    border: 2px dashed var(--warna-utama);
+    border-radius: 10px;
+    color: var(--warna-utama);
+    letter-spacing: 2px;
+}
+
+.kartu-status .kode-bukti {
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.rincian-status {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid #d9c7be;
+    text-align: left;
+}
+
+.rincian-status .rincian-meta {
+    margin-bottom: 10px;
+    color: var(--warna-utama);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.rincian-status ul {
+    display: grid;
+    gap: 6px;
+    list-style: none;
+}
+
+.rincian-status li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--warna-teks);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.rincian-status .rincian-total {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed #cbb5aa;
+    color: var(--warna-gelap);
+    font-size: 14px;
+    font-weight: 700;
+}
+
 .tombol-status-bungkus {
     width: 82%;
 }
@@ -842,11 +931,25 @@ main.tengah {
     text-transform: uppercase;
 }
 
+/* Tombol abu-abu. Harus setelah .tombol dan .tombol-status agar tidak tertimpa */
+.tombol-sekunder,
+.tombol-status-kembali,
+.btn-filter,
+.tombol-edit-menu {
+    background: var(--warna-taupe);
+    color: var(--warna-gelap);
+}
+
+.tombol-batal-sekunder {
+    background: var(--warna-bahaya);
+}
+
 /* Riwayat transaksi */
 
 .daftar-riwayat {
     display: grid;
     gap: 16px;
+    margin: 42px -4px 0;
     list-style: none;
 }
 
@@ -855,16 +958,20 @@ main.tengah {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 16px 20px;
+    padding: 18px 30px;
+    border-radius: 4px;
     background: var(--warna-krem);
 }
 
 .baris-riwayat h3 {
-    font-size: 20px;
+    color: var(--warna-teks);
+    font-size: 22px;
     font-weight: 600;
+    line-height: 1.25;
 }
 
-.baris-riwayat .tanggal {
+.baris-riwayat .tanggal,
+.tanggal-riwayat {
     color: var(--warna-utama);
     font-size: 10px;
     font-weight: 700;
@@ -877,25 +984,65 @@ main.tengah {
     white-space: nowrap;
 }
 
-.riwayat-kosong {
-    padding: 40px 0;
-    color: var(--warna-krem);
-    text-align: center;
+/* Riwayat dibatalkan */
+.baris-riwayat .nominal-batal {
+    color: var(--warna-redup);
+    text-decoration: line-through;
 }
 
-
-
-/* ---------- 11. Profil ---------- */
-.pesan-sukses {
-    margin-bottom: 16px;
-    padding: 12px 16px;
-    border-radius: 12px;
-    background: var(--warna-krem);
-    color: #1f7a3a;
-    font-size: 14px;
-    font-weight: 500;
+.status-batal {
+    color: var(--warna-bahaya);
 }
 
+/* Riwayat pelanggan bisa diklik */
+.baris-riwayat-klik {
+    position: relative;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.baris-riwayat-klik:hover {
+    background: #f6ede8;
+}
+
+.baris-riwayat-klik:active {
+    transform: scale(0.99);
+}
+
+.baris-riwayat-klik .link-riwayat {
+    display: inline-block;
+    color: inherit;
+    text-decoration: none;
+}
+
+.baris-riwayat-klik .link-riwayat::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.baris-riwayat-klik .kanan-riwayat form {
+    position: relative;
+    z-index: 2;
+}
+
+.kanan-riwayat {
+    display: grid;
+    gap: 6px;
+    justify-items: end;
+}
+
+.tombol-batal-kecil {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--warna-bahaya);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* ---------- 10. Profil ---------- */
 .kartu-profil {
     max-width: 420px;
     margin: 16px auto 0;
@@ -932,7 +1079,8 @@ main.tengah {
     margin-top: 4px;
 }
 
-/* ---------- 12. Admin: login (mengikuti Figma, tampil dari atas bukan di tengah) ---------- */
+/* ---------- 11. Admin: login ---------- */
+/* Mengikuti Figma: tampil dari atas, bukan di tengah */
 main.halaman-login-admin {
     justify-content: flex-start;
     padding-top: 76px;
@@ -971,19 +1119,60 @@ main.halaman-login-admin {
     font-size: 18px;
 }
 
-/* ---------- 13. Admin: kerangka, navigasi bawah, Pesanan Masuk ---------- */
-main.halaman-admin {
-    max-width: 480px;
-    padding: 60px 32px 150px;
+/* ---------- 12. Admin: kerangka, header, navigasi bawah, Pesanan Masuk ---------- */
+
+/* Header admin */
+.header-admin {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    background: var(--warna-gelap);
+    border-bottom: 2px solid var(--warna-utama);
 }
 
-/* Tombol LOG OUT di kanan atas */
-.admin-atas {
+.header-admin-isi {
     display: flex;
-    justify-content: flex-end;
-    margin-right: -18px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 12px 20px;
 }
 
+.brand-admin {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.badge-admin {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--warna-utama);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.nama-brand-admin {
+    color: var(--warna-krem);
+    font-family: var(--font-judul);
+    font-size: 18px;
+}
+
+/* Kerangka halaman admin */
+main.halaman-admin {
+    max-width: 520px;
+    padding: 24px 20px 150px;
+}
+
+main.halaman-admin.dengan-bar-tambah {
+    padding-bottom: 210px;
+}
+
+/* Tombol LOG OUT */
 .tombol-logout {
     display: inline-flex;
     align-items: center;
@@ -999,11 +1188,8 @@ main.halaman-admin {
 .tombol-logout svg {
     width: 19px;
     height: 19px;
-    fill: none;
     stroke: #fff;
     stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
 }
 
 /* Bar judul krem yang menempel ke tepi kanan layar */
@@ -1011,7 +1197,7 @@ main.halaman-admin {
     display: flex;
     align-items: center;
     gap: 22px;
-    margin: 30px -32px 40px 8px;
+    margin: 20px -20px 28px 0;
     padding: 3px 4px;
     border-radius: 999px 0 0 999px;
     background: var(--warna-krem);
@@ -1035,11 +1221,15 @@ main.halaman-admin {
 .ikon-bar svg {
     width: 26px;
     height: 26px;
-    fill: none;
     stroke: var(--warna-utama);
     stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+}
+
+.subjudul-admin {
+    margin: 28px 4px 14px;
+    color: var(--warna-krem);
+    font-size: 16px;
+    font-weight: 600;
 }
 
 /* Kartu kode pesanan setelah dikonfirmasi */
@@ -1053,6 +1243,15 @@ main.halaman-admin {
     font-weight: 700;
     letter-spacing: 1px;
     text-align: center;
+}
+
+.label-diterima {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--warna-teks);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
 }
 
 /* Kartu satu pesanan */
@@ -1103,19 +1302,21 @@ main.halaman-admin {
 .pesanan-aksi svg {
     width: 12px;
     height: 12px;
-    fill: none;
     stroke: #fff;
     stroke-width: 3;
-    stroke-linecap: round;
-    stroke-linejoin: round;
 }
 
 .btn-tolak {
-    background: #c81100;
+    background: var(--warna-bahaya);
 }
 
 .btn-terima {
-    background: #0b6b35;
+    background: var(--warna-sukses);
+}
+
+.pesanan-aksi .btn-sudah-bayar {
+    background: var(--warna-lunas);
+    color: #fff;
 }
 
 .pesanan-bawah {
@@ -1150,6 +1351,37 @@ main.halaman-admin {
     font-size: 15px;
 }
 
+/* Pesanan admin: disiapkan & sudah dibayar */
+.pil-keterangan {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin: 2px 0 4px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.pil-belum-bayar {
+    background: #f6e3c8;
+    color: #8a4b00;
+}
+
+.pil-lunas {
+    background: #d8f3e1;
+    color: #155d2f;
+}
+
+.pesanan-disiapkan {
+    border-left: 4px solid #d98a1f;
+}
+
+.pesanan-lunas {
+    border-left: 4px solid var(--warna-lunas);
+    opacity: 0.92;
+}
+
 /* Navigasi bawah admin: tiga menu berlabel */
 .nav-admin {
     position: fixed;
@@ -1159,11 +1391,12 @@ main.halaman-admin {
     z-index: 20;
     display: flex;
     justify-content: space-around;
-    max-width: 480px;
+    max-width: 520px;
     margin: 0 auto;
     padding: 14px 10px 18px;
     border-radius: 28px 28px 0 0;
     background: var(--warna-nav);
+    box-shadow: 0 -4px 20px rgba(30, 16, 14, 0.28);
 }
 
 .nav-admin a {
@@ -1186,11 +1419,8 @@ main.halaman-admin {
 .nav-admin svg {
     width: 30px;
     height: 30px;
-    fill: none;
     stroke: currentColor;
     stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
 }
 
 .nav-admin .titik,
@@ -1204,7 +1434,7 @@ main.halaman-admin {
     stroke: none;
 }
 
-/* ---------- 14. Admin: Kelola Menu ---------- */
+/* ---------- 13. Admin: Kelola Menu ---------- */
 .cari-admin {
     display: flex;
     align-items: center;
@@ -1218,10 +1448,8 @@ main.halaman-admin {
     flex: none;
     width: 22px;
     height: 22px;
-    fill: none;
     stroke: #975102;
     stroke-width: 2.4;
-    stroke-linecap: round;
 }
 
 .cari-admin input {
@@ -1240,23 +1468,12 @@ main.halaman-admin {
 .grid-menu-admin {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 13px;
-    margin-top: 38px;
+    gap: 14px;
+    margin-top: 24px;
 }
 
 .kartu-menu-admin {
     padding: 12px 10px 18px;
-    border-radius: 24px;
-    background: var(--warna-krem);
-    text-align: center;
-}
-
-.kartu-menu-admin img {
-    width: 96px;
-    height: 96px;
-    margin: 0 auto;
-    border-radius: 50%;
-    object-fit: cover;
 }
 
 .kartu-menu-admin h3 {
@@ -1275,11 +1492,11 @@ main.halaman-admin {
 
 .pil-status {
     min-width: 80px;
-    padding: 1px 8px;
+    padding: 3px 10px;
     border-radius: 999px;
     background: #4e8f6a;
     color: #fff;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 500;
     text-align: center;
     white-space: nowrap;
@@ -1330,7 +1547,7 @@ main.halaman-admin {
 }
 
 .saklar input:checked + span {
-    background: #0b6b35;
+    background: var(--warna-sukses);
 }
 
 .saklar input:checked + span::after {
@@ -1345,37 +1562,84 @@ main.halaman-admin {
     opacity: 0.6;
 }
 
-
-/* ---------- 15. Admin: Riwayat (porsi terjual) ---------- */
-.daftar-riwayat {
-    display: grid;
-    gap: 16px;
-    margin: 42px -4px 0;
+/* Menu tidak tersedia (meredup & tidak bisa diklik) */
+.bungkus-foto {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    margin: 0 auto;
 }
 
-.baris-riwayat {
-    display: flex;
+.label-habis {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(63, 42, 39, 0.88);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.kartu-menu.tidak-tersedia {
+    opacity: 0.52;
+    cursor: not-allowed;
+    user-select: none;
+}
+
+.kartu-menu.tidak-tersedia:active {
+    transform: none;
+}
+
+.kartu-menu.tidak-tersedia img {
+    filter: grayscale(85%);
+}
+
+.kartu-menu.tidak-tersedia .tombol-tambah {
+    background: var(--warna-redup);
+    pointer-events: none;
+    cursor: not-allowed;
+}
+
+.tombol-edit-menu {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 18px 30px;
-    border-radius: 4px;
-    background: var(--warna-krem);
-}
-
-.baris-riwayat h3 {
-    color: var(--warna-teks);
-    font-size: 22px;
-    font-weight: 600;
-    line-height: 1.25;
-}
-
-.tanggal-riwayat {
-    color: var(--warna-utama);
-    font-size: 10px;
+    gap: 4px;
+    margin-top: 10px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 12px;
     font-weight: 700;
 }
 
+.tombol-edit-menu svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    stroke-width: 2.2;
+}
+
+.form-hapus-menu {
+    margin-top: 14px;
+}
+
+.tombol-hapus-menu {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #e9b1ab;
+    border-radius: 12px;
+    background: #fde7e4;
+    color: #b81405;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* ---------- 14. Admin: Riwayat & filter laporan ---------- */
 .pil-porsi {
     display: inline-flex;
     align-items: center;
@@ -1398,7 +1662,79 @@ main.halaman-admin {
     text-align: center;
 }
 
-/* ---------- 16. Admin: Tambah Menu ---------- */
+.subtotal-riwayat {
+    margin-top: 2px;
+    color: var(--warna-gelap);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.kelompok-pil {
+    display: grid;
+    gap: 6px;
+    justify-items: end;
+}
+
+/* Harus setelah .pil-porsi supaya warnanya menimpa */
+.pil-batal {
+    background: var(--warna-bahaya);
+}
+
+.filter-laporan {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.filter-tanggal,
+.filter-aksi {
+    display: grid;
+    gap: 10px;
+}
+
+.filter-tanggal {
+    grid-template-columns: auto 1fr;
+}
+
+.filter-aksi {
+    grid-template-columns: 1fr 1fr;
+}
+
+.filter-tanggal input[type="date"],
+.filter-tanggal select {
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--warna-krem);
+    color: var(--warna-teks);
+    font-size: 12px;
+}
+
+.filter-tanggal input[type="date"] {
+    width: 100%;
+    font-weight: 500;
+}
+
+.filter-tanggal select {
+    font-weight: 600;
+}
+
+.btn-filter,
+.btn-pdf {
+    display: block;
+    padding: 9px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.btn-pdf {
+    background: var(--warna-utama);
+    color: #fff;
+}
+
+/* ---------- 15. Admin: Tambah Menu ---------- */
 .pesan-sukses-admin {
     margin: 0 0 14px;
     padding: 10px 14px;
@@ -1409,41 +1745,42 @@ main.halaman-admin {
     font-weight: 700;
 }
 
-/* Pita "Tambah Menu" + tombol plus, menempel di atas navigasi */
+/* Pita "Tambah Menu" mengambang di atas navigasi admin */
 .bar-tambah {
     position: fixed;
     right: 0;
-    bottom: 76px;
+    bottom: 98px;
     left: 0;
     z-index: 15;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    width: calc(100% - 40px);
     max-width: 480px;
     margin: 0 auto;
-    padding: 12px 21px 12px 38px;
-    background: rgba(204, 185, 179, 0.92);
+    padding: 10px 14px 10px 24px;
+    border-radius: 999px;
+    background: rgba(240, 229, 223, 0.96);
+    box-shadow: 0 8px 24px rgba(30, 16, 14, 0.35);
     color: var(--warna-utama);
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
 }
 
 .tombol-plus {
     display: grid;
     place-items: center;
-    width: 60px;
-    height: 60px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     background: var(--warna-utama);
 }
 
 .tombol-plus svg {
-    width: 28px;
-    height: 28px;
-    fill: none;
+    width: 24px;
+    height: 24px;
     stroke: #fff;
     stroke-width: 3;
-    stroke-linecap: round;
 }
 
 .atas-tambah {
@@ -1466,11 +1803,8 @@ main.halaman-admin {
 .tombol-kembali svg {
     width: 20px;
     height: 20px;
-    fill: none;
     stroke: currentColor;
     stroke-width: 2.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
 }
 
 .judul-tambah {
@@ -1544,11 +1878,8 @@ main.halaman-admin {
 .kotak-foto svg {
     width: 54px;
     height: 54px;
-    fill: none;
     stroke: var(--warna-gelap);
     stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
 }
 
 .kotak-foto img {
@@ -1588,15 +1919,11 @@ main.halaman-admin {
     cursor: pointer;
 }
 
-main.dengan-bar-tambah {
-    padding-bottom: 200px;
-}
+/* ---------- 16. Lain-lain ---------- */
 
-/* ---------- Katalog pelanggan: menu habis tampil redup ---------- */
-.kartu-menu.habis > * {
-    opacity: 0.4;
-}
-
-.kartu-menu.habis .tombol-tambah {
+/* Tombol dinonaktifkan (letaknya sengaja paling akhir supaya menimpa
+   ".form-tambah .tombol") */
+.tombol:disabled {
+    opacity: 0.5;
     cursor: not-allowed;
 }
