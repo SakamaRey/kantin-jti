@@ -42,7 +42,7 @@ $daftarMenu = $pdo->query('SELECT id_menu, nama_menu, gambar, tersedia FROM menu
 $judul        = 'Kelola Menu';
 $aktif        = 'menu';
 $admin        = true;
-$kelasHalaman = 'halaman-admin dengan ba-tambah';
+$kelasHalaman = 'halaman-admin dengan-bar-tambah';
 $skrip        = ['cari.js', 'admin-menu.js'];
 $pesanSukses = $_SESSION['pesan_sukses'] ?? '';
 unset($_SESSION['pesan_sukses']);
@@ -72,6 +72,12 @@ require __DIR__ . '/../includes/header.php';
                             <span></span>
                         </label>
                     </div>
+
+                    <a class="tombol-edit-menu" href="<?= e(url('admin/menu-edit.php?id=' . (int) $menu['id_menu'])) ?>"
+                       aria-label="Edit menu <?= e($menu['nama_menu']) ?>">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
+                        Edit
+                    </a>
                 </article>
             <?php endforeach; ?>
         </section>
