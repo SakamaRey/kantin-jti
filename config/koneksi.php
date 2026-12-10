@@ -1,9 +1,9 @@
 <?php
-$host = getenv('DB_HOST') ?: 'localhost';
+$host = getenv('DB_HOST') ?: 'aws-1-ap-northeast-1.pooler.supabase.com';
 $port = getenv('DB_PORT') ?: '5432';
 $name = getenv('DB_NAME') ?: 'postgres';
-$user = getenv('DB_USER') ?: 'postgres';
-$pass = getenv('DB_PASS') ?: '';
+$user = getenv('DB_USER') ?: 'postgres.hinphrbngnmebunvecit';
+$pass = getenv('DB_PASS') ?: 'jJ2PkE2CDRD7mq19';
 $ssl  = getenv('DB_SSLMODE') ?: 'prefer';
 
 try {
