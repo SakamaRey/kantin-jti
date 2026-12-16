@@ -50,7 +50,7 @@ require __DIR__ . '/../includes/header.php';
                     <?php foreach ($keranjang['item'] as $item): ?>
                         <li class="item-keranjang">
                             <div class="item-keranjang-atas">
-                                <img src="<?= e(aset('images/' . $item['gambar'])) ?>" alt="" width="64" height="64">
+                                <img src="<?= e(url_foto_menu($item['gambar'], $item['id_menu'])) ?>" alt="" width="64" height="64">
 
                                 <div class="item-info">
                                     <h3><?= e($item['nama_menu']) ?></h3>

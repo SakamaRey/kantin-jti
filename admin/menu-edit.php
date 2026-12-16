@@ -9,7 +9,12 @@ const FOTO_JENIS     = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp
 
 $id = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
 
-$stmt = $pdo->prepare('SELECT * FROM menu WHERE id_menu = ?');
+$stmt = $pdo->prepare(
+    "SELECT id_menu, nama_menu, deskripsi, harga, tersedia,
+            CASE WHEN gambar LIKE 'data:%' THEN 'db:' || id_menu || ':' || SUBSTRING(MD5(gambar), 1, 12) ELSE gambar END AS gambar
+     FROM menu
+     WHERE id_menu = ?"
+);
 $stmt->execute([$id]);
 $menu = $stmt->fetch();
 
@@ -97,35 +102,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($galat === '') {
-            $namaFile = $menu['gambar'];
-            $tujuan   = null;
+            $dataGambar = null;
 
             if ($adaFotoBaru) {
-                $namaFile = 'menu-' . bin2hex(random_bytes(8)) . '.' . FOTO_JENIS[$jenis];
-                $tujuan   = __DIR__ . '/../assets/images/' . $namaFile;
-
-                if (!move_uploaded_file($foto['tmp_name'], $tujuan)) {
-                    $galat = 'Foto tidak bisa disimpan di server.';
+                $isiFoto = @file_get_contents($foto['tmp_name']);
+                if ($isiFoto === false || $isiFoto === '') {
+                    $galat = 'Foto gagal dibaca. Silakan coba lagi.';
+                } else {
+                    $dataGambar = 'data:' . $jenis . ';base64,' . base64_encode($isiFoto);
                 }
             }
 
             if ($galat === '') {
                 try {
-                    $simpan = $pdo->prepare(
-                        'UPDATE menu SET nama_menu = ?, deskripsi = ?, harga = ?, gambar = ? WHERE id_menu = ?'
-                    );
-                    $simpan->execute([$nilai['nama'], $nilai['deskripsi'], (int) $nilai['harga'], $namaFile, $id]);
-
                     if ($adaFotoBaru) {
+                        $simpan = $pdo->prepare(
+                            'UPDATE menu SET nama_menu = ?, deskripsi = ?, harga = ?, gambar = ? WHERE id_menu = ?'
+                        );
+                        $simpan->execute([$nilai['nama'], $nilai['deskripsi'], (int) $nilai['harga'], $dataGambar, $id]);
                         hapus_foto_menu($pdo, $menu['gambar']);
+                    } else {
+                        $simpan = $pdo->prepare(
+                            'UPDATE menu SET nama_menu = ?, deskripsi = ?, harga = ? WHERE id_menu = ?'
+                        );
+                        $simpan->execute([$nilai['nama'], $nilai['deskripsi'], (int) $nilai['harga'], $id]);
                     }
 
                     $_SESSION['pesan_sukses'] = 'Menu "' . $nilai['nama'] . '" berhasil diperbarui.';
                     alihkan('admin/menu.php');
                 } catch (PDOException $e) {
-                    if ($tujuan) {
-                        @unlink($tujuan);
-                    }
+                    error_log('Gagal ubah menu: ' . $e->getMessage());
                     $galat = 'Menu gagal disimpan. Silakan coba lagi.';
                 }
             }
@@ -172,7 +178,7 @@ require __DIR__ . '/../includes/header.php';
             <div class="label-foto">Foto Paket
                 <label class="kotak-foto">
                     <svg viewBox="0 0 24 24" aria-hidden="true" id="ikon-foto" style="display: none;"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.8 4.8 0 0 1-.5 9.5"/><path d="M12 12v9M8.5 15.5L12 12l3.5 3.5"/></svg>
-                    <img id="pratinjau" src="<?= e(aset('images/' . $menu['gambar'])) ?>" alt="Foto <?= e($menu['nama_menu']) ?>">
+                    <img id="pratinjau" src="<?= e(url_foto_menu($menu['gambar'], $menu['id_menu'])) ?>" alt="Foto <?= e($menu['nama_menu']) ?>">
                     <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" aria-label="Ganti foto paket">
                 </label>
                 <span class="petunjuk-foto">Klik foto untuk mengganti. JPG, PNG, atau WebP Maksimal 2 MB.</span>

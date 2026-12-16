@@ -37,7 +37,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // ---------- Tampilkan semua menu ----------
-$daftarMenu = $pdo->query('SELECT id_menu, nama_menu, gambar, tersedia FROM menu ORDER BY id_menu')->fetchAll();
+$daftarMenu = $pdo->query(
+    "SELECT id_menu, nama_menu, tersedia,
+            CASE WHEN gambar LIKE 'data:%' THEN 'db:' || id_menu || ':' || SUBSTRING(MD5(gambar), 1, 12) ELSE gambar END AS gambar
+     FROM menu
+     ORDER BY id_menu"
+)->fetchAll();
 usort($daftarMenu, static function (array $a, array $b): int {
     return strnatcasecmp((string) $a['nama_menu'], (string) $b['nama_menu'])
         ?: ((int) $a['id_menu'] <=> (int) $b['id_menu']);
@@ -65,7 +70,7 @@ require __DIR__ . '/../includes/header.php';
                  data-aksi="<?= e(url('admin/menu.php')) ?>" data-csrf="<?= e(token_csrf()) ?>">
             <?php foreach ($daftarMenu as $menu): ?>
                 <article class="kartu-menu-admin" data-cari>
-                    <img src="<?= e(aset('images/' . $menu['gambar'])) ?>" alt="<?= e($menu['nama_menu']) ?>" width="96" height="96">
+                    <img src="<?= e(url_foto_menu($menu['gambar'], $menu['id_menu'])) ?>" alt="<?= e($menu['nama_menu']) ?>" width="96" height="96">
                     <h3><?= e($menu['nama_menu']) ?></h3>
 
                     <div class="baris-status">

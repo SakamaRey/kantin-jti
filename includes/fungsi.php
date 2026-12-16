@@ -90,6 +90,25 @@ function aset($path)
     return url('assets/' . ltrim($path, '/'));
 }
 
+// Alamat foto menu: mendukung file statis di assets/images/ maupun foto tersimpan di database.
+function url_foto_menu($gambar, $idMenu = 0)
+{
+    $gambar = (string) $gambar;
+    if (strpos($gambar, 'db:') === 0) {
+        $bagian = explode(':', $gambar, 3);
+        $id     = (int) ($bagian[1] ?? $idMenu);
+        $versi  = $bagian[2] ?? '';
+        return url('menu-foto.php?id=' . $id . ($versi !== '' ? '&v=' . rawurlencode($versi) : ''));
+    }
+    if (strpos($gambar, 'data:') === 0) {
+        if ((int) $idMenu > 0) {
+            return url('menu-foto.php?id=' . (int) $idMenu . '&v=' . substr(md5($gambar), 0, 12));
+        }
+        return $gambar;
+    }
+    return aset('images/' . $gambar);
+}
+
 // Pindah halaman lalu hentikan script.
 function alihkan($path)
 {

@@ -30,7 +30,7 @@ CREATE TABLE menu(
 	nama_menu varchar(20) NOT NULL,
 	deskripsi varchar(150) NOT NULL,
 	harga int NOT NULL CHECK (harga >= 0),
-	gambar varchar(100) NOT NULL,
+	gambar text NOT NULL,
 	tersedia boolean NOT NULL
 );
 
@@ -57,8 +57,9 @@ ADD COLUMN IF NOT EXISTS security_question VARCHAR(255),
 ADD COLUMN IF NOT EXISTS security_answer VARCHAR(255),
 ADD COLUMN IF NOT EXISTS no_hp varchar(15);
 
---Menambahkan nilai true pada tabel menu
+-- Menambahkan nilai true pada tabel menu & memperlebar kolom gambar untuk penyimpanan foto berbasis database
 ALTER TABLE menu ALTER COLUMN tersedia SET DEFAULT TRUE;
+ALTER TABLE menu ALTER COLUMN gambar TYPE TEXT;
 
 
 -- 1. Constraint aturan dasar pada item_pesanan dan pesanan

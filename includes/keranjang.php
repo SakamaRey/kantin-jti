@@ -59,7 +59,13 @@ function keranjang_detail(PDO $pdo)
 
     $id    = array_keys($isi);
     $tanda = implode(',', array_fill(0, count($id), '?'));
-    $stmt  = $pdo->prepare("SELECT * FROM menu WHERE tersedia = TRUE AND id_menu IN ($tanda) ORDER BY id_menu");
+    $stmt  = $pdo->prepare(
+        "SELECT id_menu, nama_menu, harga, tersedia,
+                CASE WHEN gambar LIKE 'data:%' THEN 'db:' || id_menu || ':' || SUBSTRING(MD5(gambar), 1, 12) ELSE gambar END AS gambar
+         FROM menu
+         WHERE tersedia = TRUE AND id_menu IN ($tanda)
+         ORDER BY id_menu"
+    );
     $stmt->execute($id);
 
     foreach ($stmt->fetchAll() as $menu) {
