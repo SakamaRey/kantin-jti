@@ -175,7 +175,7 @@ require __DIR__ . '/../includes/header.php';
                     <img id="pratinjau" src="<?= e(aset('images/' . $menu['gambar'])) ?>" alt="Foto <?= e($menu['nama_menu']) ?>">
                     <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" aria-label="Ganti foto paket">
                 </label>
-                <span class="petunjuk-foto">Klik foto untuk mengganti. JPG, PNG, atau WebP Maksimal 500 KB</span>
+                <span class="petunjuk-foto">Klik foto untuk mengganti. JPG, PNG, atau WebP Maksimal 2 MB.</span>
             </div>
 
             <button type="submit" class="tombol">Simpan Perubahan</button>

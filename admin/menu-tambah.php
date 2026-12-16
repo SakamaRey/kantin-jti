@@ -111,7 +111,7 @@ require __DIR__ . '/../includes/header.php';
                     <img id="pratinjau" alt="Pratinjau foto" hidden>
                     <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required aria-label="Foto paket">
                 </label>
-                <span class="petunjuk-foto">JPG, PNG, atau WebP Maksimal 500 KB.</span>
+                <span class="petunjuk-foto">JPG, PNG, atau WebP Maksimal 2 MB.</span>
             </div>
 
             <button type="submit" class="tombol">Simpan</button>
