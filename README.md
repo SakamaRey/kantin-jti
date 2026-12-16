@@ -17,7 +17,7 @@ SIMANTIN-JTI adalah aplikasi web *pre-order* makanan berbasis PHP native dan Pos
 ### Admin / Pengelola Kantin
 - **Login Admin Terpisah**: autentikasi khusus peran `admin` di `/admin/login.php` dengan verifikasi username/email, nomor HP, dan password ter-hash.
 - **Dasbor Pesanan Masuk**: mengelompokkan pesanan berdasarkan status (`menunggu`, `diterima`, dan `selesai` dalam 24 jam terakhir), pencarian pesanan, aksi **Konfirmasi**, **Tolak**, dan **Sudah Bayar**, serta pembaruan otomatis tiap 5 detik (`admin/pesanan.php`).
-- **Kelola Menu**: tambah menu, edit menu, hapus menu (menu yang sudah pernah dipesan dilindungi agar riwayat tetap utuh), unggah gambar (`JPG`, `PNG`, `WebP`), serta saklar ketersediaan berbasis AJAX (`admin/menu.php`, `admin/menu-tambah.php`, `admin/menu-edit.php`).
+- **Kelola Menu**: tambah menu, edit menu, hapus menu (menu yang sudah pernah dipesan dilindungi agar riwayat tetap utuh), unggah gambar (`JPG`, `PNG`, `WebP`, maks. 2 MB), serta saklar ketersediaan berbasis AJAX (`admin/menu.php`, `admin/menu-tambah.php`, `admin/menu-edit.php`).
 - **Riwayat & Laporan PDF**: rekap porsi terjual, porsi batal, dan subtotal pendapatan per tanggal, jam ambil, dan menu dengan filter periode harian, mingguan, dan bulanan, serta cetak laporan PDF (`admin/riwayat.php`, `admin/laporan-pdf.php`).
 
 ---
@@ -46,6 +46,7 @@ kantin-jti/
 │   └── table simantin.sql  # Skema tabel, data awal menu, constraint, dan trigger PostgreSQL
 ├── includes/               # Fungsi umum, logika keranjang/checkout, header, footer, nav admin
 ├── pelanggan/              # Keranjang, status & pembatalan pesanan, riwayat, profil, ganti password
+├── .env.example            # Template variabel lingkungan koneksi database
 ├── composer.json           # Deklarasi runtime PHP & ekstensi PDO PostgreSQL
 └── index.php               # Halaman utama katalog menu
 ```
@@ -69,7 +70,7 @@ kantin-jti/
    - Jika menambahkan akun `admin` secara manual ke tabel `users`, pastikan kolom `password` dan `security_answer` disimpan dalam bentuk hash bcrypt (`password_hash()`), serta kolom `no_hp` hanya berisi angka.
 
 4. **Konfigurasi Koneksi Database**
-   Atur variabel lingkungan berikut sesuai server PostgreSQL Anda:
+   Salin `.env.example` dan atur variabel lingkungan berikut sesuai server PostgreSQL Anda:
    - `DB_HOST`
    - `DB_PORT` (default `5432`)
    - `DB_NAME`
@@ -83,6 +84,21 @@ kantin-jti/
      php -S localhost:8000
      ```
    - Akses halaman pelanggan di `http://localhost:8000/` dan login admin di `http://localhost:8000/admin/login.php`.
+
+---
+
+## Panduan Deploy (EthioDeploy + Supabase)
+
+- **Alamat Aplikasi Live**: https://kantin-jti.ethiodeploy.app
+
+1. **Inisialisasi Basis Data di Supabase**
+   - Buat proyek PostgreSQL baru di dasbor **Supabase**.
+   - Jalankan seluruh skrip DDL/DML pada `Database/table simantin.sql` melalui menu **SQL Editor**.
+   - Ambil parameter koneksi PostgreSQL dari menu **Project Settings → Database** (*Connection Pooler* / *Direct Connection* dengan SSL).
+2. **Deploy Aplikasi di EthioDeploy**
+   - Hubungkan repositori GitHub (`main`) ke proyek **EthioDeploy** (`composer.json` otomatis menyiapkan runtime PHP `^8.2` dan ekstensi `pdo_pgsql`).
+   - Masukkan `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, dan `DB_SSLMODE` (lihat `.env.example`) pada menu **Environment Variables** di dasbor EthioDeploy.
+   - Setiap *push* baru ke cabang `main` akan memicu *auto-deploy* ke domain produksi.
 
 ---
 
