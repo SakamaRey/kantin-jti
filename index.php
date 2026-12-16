@@ -2,8 +2,16 @@
 require __DIR__ . '/config/koneksi.php';
 require __DIR__ . '/includes/fungsi.php';
 
-// Ambil semua menu: yang tersedia tampil lebih dulu, yang habis tetap muncul di bawah
+// Ambil semua menu: yang tersedia tampil lebih dulu, lalu urut natural berdasarkan nama menu
 $daftarMenu = $pdo->query('SELECT * FROM menu ORDER BY tersedia DESC, id_menu ASC')->fetchAll();
+usort($daftarMenu, static function (array $a, array $b): int {
+    $status = ((int) (bool) $b['tersedia']) <=> ((int) (bool) $a['tersedia']);
+    if ($status !== 0) {
+        return $status;
+    }
+    return strnatcasecmp((string) $a['nama_menu'], (string) $b['nama_menu'])
+        ?: ((int) $a['id_menu'] <=> (int) $b['id_menu']);
+});
 
 $judul      = 'Menu';
 $tampilCari = true;

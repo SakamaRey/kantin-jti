@@ -38,6 +38,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // ---------- Tampilkan semua menu ----------
 $daftarMenu = $pdo->query('SELECT id_menu, nama_menu, gambar, tersedia FROM menu ORDER BY id_menu')->fetchAll();
+usort($daftarMenu, static function (array $a, array $b): int {
+    return strnatcasecmp((string) $a['nama_menu'], (string) $b['nama_menu'])
+        ?: ((int) $a['id_menu'] <=> (int) $b['id_menu']);
+});
 
 $judul        = 'Kelola Menu';
 $aktif        = 'menu';
