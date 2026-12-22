@@ -42,6 +42,10 @@ if ($belumDiambil) {
 $sukses = $_SESSION['pesan_sukses'] ?? '';
 unset($_SESSION['pesan_sukses']);
 
+$waktuAmbil      = strtotime(date('Y-m-d', strtotime($pesanan['create_pesanan'])) . ' ' . $pesanan['jam_ambil']);
+$lewatBatasAmbil = ($status === 'dibatalkan' && $sukses === '' && $waktuAmbil !== false
+    && time() > ($waktuAmbil + BATAS_TELAT_AMBIL_MENIT * 60));
+
 require __DIR__ . '/../includes/header.php';
 ?>
 
@@ -51,6 +55,12 @@ require __DIR__ . '/../includes/header.php';
 
             <?php if ($sukses): ?>
                 <div class="pesan-sukses" role="status"><?= e($sukses) ?></div>
+            <?php endif; ?>
+
+            <?php if ($lewatBatasAmbil): ?>
+                <div class="pesan-error" role="alert">
+                    Pesanan dibatalkan otomatis karena melewati batas waktu pengambilan pukul <?= e($batasAmbil) ?> WIB (toleransi <?= BATAS_TELAT_AMBIL_MENIT ?> menit).
+                </div>
             <?php endif; ?>
 
             <?php if ($status === 'menunggu'): ?>
@@ -179,8 +189,13 @@ require __DIR__ . '/../includes/header.php';
                 </div>
 
                 <div class="kartu-status">
-                    <h1 class="kode">Pesanan Dibatalkan</h1>
-                    <p>Pesanan atas nama <?= e($namaCustomer) ?> tercatat di riwayat transaksi.</p>
+                    <?php if ($lewatBatasAmbil): ?>
+                        <h1 class="kode">Pesanan Dibatalkan Otomatis</h1>
+                        <p>Pesanan atas nama <?= e($namaCustomer) ?> melewati batas pengambilan pukul <?= e($batasAmbil) ?> WIB dan tercatat di riwayat transaksi.</p>
+                    <?php else: ?>
+                        <h1 class="kode">Pesanan Dibatalkan</h1>
+                        <p>Pesanan atas nama <?= e($namaCustomer) ?> tercatat di riwayat transaksi.</p>
+                    <?php endif; ?>
 
                     <?php if ($daftarItem): ?>
                         <div class="rincian-status">

@@ -64,9 +64,7 @@ function keranjang_detail(PDO $pdo)
 
     $id    = array_keys($isi);
     $tanda = implode(',', array_fill(0, count($id), '?'));
-    
-    // Hapus "tersedia = TRUE" agar nama menu yang habis tetap terbaca
-    $stmt  = $pdo->prepare("SELECT * FROM menu WHERE id_menu IN ($tanda) ORDER BY id_menu");
+    $stmt  = $pdo->prepare("SELECT * FROM menu WHERE tersedia = TRUE AND id_menu IN ($tanda) ORDER BY id_menu");
     $stmt->execute($id);
 
     foreach ($stmt->fetchAll() as $menu) {

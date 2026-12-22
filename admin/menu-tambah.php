@@ -49,22 +49,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($galat === '') {
-        $namaFile = 'menu-' . bin2hex(random_bytes(8)) . '.' . FOTO_JENIS[$jenis];
-        $tujuan   = __DIR__ . '/../assets/images/' . $namaFile;
-
-        if (!move_uploaded_file($foto['tmp_name'], $tujuan)) {
-            $galat = 'Foto tidak bisa disimpan di server.';
+        $isiFoto = @file_get_contents($foto['tmp_name']);
+        if ($isiFoto === false || $isiFoto === '') {
+            $galat = 'Foto gagal dibaca. Silakan coba lagi.';
         } else {
+            $dataGambar = 'data:' . $jenis . ';base64,' . base64_encode($isiFoto);
             try {
                 $simpan = $pdo->prepare(
                     'INSERT INTO menu (nama_menu, deskripsi, harga, gambar, tersedia) VALUES (?, ?, ?, ?, TRUE)'
                 );
-                $simpan->execute([$nilai['nama'], $nilai['deskripsi'], (int) $nilai['harga'], $namaFile]);
+                $simpan->execute([$nilai['nama'], $nilai['deskripsi'], (int) $nilai['harga'], $dataGambar]);
 
                 $_SESSION['pesan_sukses'] = 'Menu "' . $nilai['nama'] . '" berhasil ditambahkan.';
                 alihkan('admin/menu.php');
             } catch (PDOException $e) {
-                @unlink($tujuan);   // jangan sisakan foto yatim
+                error_log('Gagal tambah menu: ' . $e->getMessage());
                 $galat = 'Menu gagal disimpan. Silakan coba lagi.';
             }
         }
@@ -111,7 +110,7 @@ require __DIR__ . '/../includes/header.php';
                     <img id="pratinjau" alt="Pratinjau foto" hidden>
                     <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required aria-label="Foto paket">
                 </label>
-                <span class="petunjuk-foto">JPG, PNG, atau WebP Maksimal 500 KB.</span>
+                <span class="petunjuk-foto">JPG, PNG, atau WebP Maksimal 2 MB.</span>
             </div>
 
             <button type="submit" class="tombol">Simpan</button>

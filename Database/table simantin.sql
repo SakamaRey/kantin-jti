@@ -30,7 +30,7 @@ CREATE TABLE menu(
 	nama_menu varchar(20) NOT NULL,
 	deskripsi varchar(150) NOT NULL,
 	harga int NOT NULL CHECK (harga >= 0),
-	gambar varchar(100) NOT NULL,
+	gambar text NOT NULL,
 	tersedia boolean NOT NULL
 );
 
@@ -45,10 +45,10 @@ CREATE TABLE item_pesanan(
 
 INSERT INTO menu (nama_menu, deskripsi, harga, gambar, tersedia) VALUES
     ('Paket 1', 'Nasi + Ayam Pedas Kemangi + Telur',           10000, 'paket-1.jpg', true),
-    ('Paket 2', 'Nasi Goreng + Telur + Sosis + Udang + Sayur', 15000, 'paket-2.jpg',true),
-    ('Paket 3', 'Nasi + Ayam Bawang Krispi',                   10000, 'paket-3.jpg',true),
-    ('Paket 5', 'Nasi + Ayam Pedas Kemangi + Telur',           10000, 'paket-1.jpg', true),
-    ('Paket 4', 'Mie Pangsit + Ayam Kecap + Sayur',            15000, 'paket-4.jpg', true);
+    ('Paket 2', 'Nasi Goreng + Telur + Sosis + Udang + Sayur', 15000, 'paket-2.jpg', true),
+    ('Paket 3', 'Nasi + Ayam Bawang Krispi',                   10000, 'paket-3.jpg', true),
+    ('Paket 4', 'Mie Pangsit + Ayam Kecap + Sayur',            15000, 'paket-4.jpg', true),
+    ('Paket 5', 'Nasi + Ayam Pedas Kemangi + Telur',           10000, 'paket-1.jpg', true);
 
 
 --menambahkan kolom baru pada users
@@ -57,8 +57,9 @@ ADD COLUMN IF NOT EXISTS security_question VARCHAR(255),
 ADD COLUMN IF NOT EXISTS security_answer VARCHAR(255),
 ADD COLUMN IF NOT EXISTS no_hp varchar(15);
 
---Menambahkan nilai true pada tabel menu
+-- Menambahkan nilai true pada tabel menu & memperlebar kolom gambar untuk penyimpanan foto berbasis database
 ALTER TABLE menu ALTER COLUMN tersedia SET DEFAULT TRUE;
+ALTER TABLE menu ALTER COLUMN gambar TYPE TEXT;
 
 
 -- 1. Constraint aturan dasar pada item_pesanan dan pesanan

@@ -2,8 +2,21 @@
 require __DIR__ . '/config/koneksi.php';
 require __DIR__ . '/includes/fungsi.php';
 
-// Ambil semua menu: yang tersedia tampil lebih dulu, yang habis tetap muncul di bawah
-$daftarMenu = $pdo->query('SELECT * FROM menu ORDER BY tersedia DESC, id_menu ASC')->fetchAll();
+// Ambil semua menu: yang tersedia tampil lebih dulu, lalu urut natural berdasarkan nama menu
+$daftarMenu = $pdo->query(
+    "SELECT id_menu, nama_menu, deskripsi, harga, tersedia,
+            CASE WHEN gambar LIKE 'data:%' THEN 'db:' || id_menu || ':' || SUBSTRING(MD5(gambar), 1, 12) ELSE gambar END AS gambar
+     FROM menu
+     ORDER BY tersedia DESC, id_menu ASC"
+)->fetchAll();
+usort($daftarMenu, static function (array $a, array $b): int {
+    $status = ((int) (bool) $b['tersedia']) <=> ((int) (bool) $a['tersedia']);
+    if ($status !== 0) {
+        return $status;
+    }
+    return strnatcasecmp((string) $a['nama_menu'], (string) $b['nama_menu'])
+        ?: ((int) $a['id_menu'] <=> (int) $b['id_menu']);
+});
 
 $judul      = 'Menu';
 $tampilCari = true;
@@ -26,7 +39,7 @@ require __DIR__ . '/includes/header.php';
                 <?php $tersedia = (bool) $menu['tersedia']; ?>
                 <article class="kartu-menu <?= $tersedia ? '' : 'tidak-tersedia' ?>" data-cari>
                     <div class="bungkus-foto">
-                        <img src="<?= e(aset('images/' . $menu['gambar'])) ?>" alt="<?= e($menu['nama_menu']) ?>" width="96" height="96">
+                        <img src="<?= e(url_foto_menu($menu['gambar'], $menu['id_menu'])) ?>" alt="<?= e($menu['nama_menu']) ?>" width="96" height="96">
                     </div>
                     <h3><?= e($menu['nama_menu']) ?></h3>
                     <p class="deskripsi"><?= e($menu['deskripsi']) ?></p>
