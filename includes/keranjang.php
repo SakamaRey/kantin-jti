@@ -5,7 +5,7 @@
 function slot_jam()
 {
     $slot = [];
-    for ($menit = 10 * 60; $menit <= 14 * 60; $menit += 30) {
+    for ($menit = 10 * 60; $menit <= 22 * 60; $menit += 30) {
         $slot[] = sprintf('%02d:%02d', intdiv($menit, 60), $menit % 60);
     }
     return $slot;
@@ -50,8 +50,13 @@ function keranjang_kosongkan()
 // Isi keranjang lengkap dengan nama dan harga dari database.
 function keranjang_detail(PDO $pdo)
 {
-    $hasil = ['item' => [], 'jumlah_item' => 0, 'total' => 0];
-    $isi   = $_SESSION['keranjang'] ?? [];
+    $hasil = [
+        'item'        => [],
+        'item_habis'  => [], // Menampung nama menu yang baru saja habis
+        'jumlah_item' => 0,
+        'total'       => 0
+    ];
+    $isi = $_SESSION['keranjang'] ?? [];
 
     if (!$isi) {
         return $hasil;
@@ -59,19 +64,30 @@ function keranjang_detail(PDO $pdo)
 
     $id    = array_keys($isi);
     $tanda = implode(',', array_fill(0, count($id), '?'));
-    $stmt  = $pdo->prepare("SELECT * FROM menu WHERE tersedia = TRUE AND id_menu IN ($tanda) ORDER BY id_menu");
+    
+    // Hapus "tersedia = TRUE" agar nama menu yang habis tetap terbaca
+    $stmt  = $pdo->prepare("SELECT * FROM menu WHERE id_menu IN ($tanda) ORDER BY id_menu");
     $stmt->execute($id);
 
     foreach ($stmt->fetchAll() as $menu) {
-        $jumlah = $isi[$menu['id_menu']]['jumlah'];
+        $idMenu = (int) $menu['id_menu'];
+
+        // Cek apakah menu dimatikan admin (tersedia == false)
+        if (!$menu['tersedia']) {
+            $hasil['item_habis'][] = $menu['nama_menu'];
+            unset($_SESSION['keranjang'][$idMenu]); // Bersihkan dari session keranjang
+            continue;
+        }
+
+        $jumlah = $isi[$idMenu]['jumlah'];
 
         $hasil['item'][] = [
-            'id_menu'   => (int) $menu['id_menu'],
+            'id_menu'   => $idMenu,
             'nama_menu' => $menu['nama_menu'],
             'gambar'    => $menu['gambar'],
             'harga'     => (int) $menu['harga'],
             'jumlah'    => $jumlah,
-            'catatan'   => $isi[$menu['id_menu']]['catatan'] ?? '',
+            'catatan'   => $isi[$idMenu]['catatan'] ?? '',
             'subtotal'  => $menu['harga'] * $jumlah,
         ];
         $hasil['jumlah_item'] += $jumlah;
@@ -86,6 +102,13 @@ function buat_pesanan(PDO $pdo, $penggunaId)
 {
     $keranjang = keranjang_detail($pdo);
 
+    // 1. Cek terlebih dahulu apakah ada menu yang baru saja dimatikan admin
+    if (!empty($keranjang['item_habis'])) {
+        $daftarHabis = implode(', ', $keranjang['item_habis']);
+        throw new RuntimeException("Maaf, menu {$daftarHabis} sudah habis dan telah dihapus dari keranjang.");
+    }
+
+    // 2. Baru cek jika keranjang memang kosong dari awal
     if (!$keranjang['item']) {
         throw new RuntimeException('Keranjang masih kosong.');
     }
