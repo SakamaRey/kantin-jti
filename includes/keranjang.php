@@ -5,7 +5,7 @@
 function slot_jam()
 {
     $slot = [];
-    for ($menit = 10 * 60; $menit <= 22 * 60; $menit += 30) {
+    for ($menit = 10 * 60; $menit <= 14 * 60; $menit += 30) {
         $slot[] = sprintf('%02d:%02d', intdiv($menit, 60), $menit % 60);
     }
     return $slot;
@@ -64,7 +64,7 @@ function keranjang_detail(PDO $pdo)
 
     $id    = array_keys($isi);
     $tanda = implode(',', array_fill(0, count($id), '?'));
-    $stmt  = $pdo->prepare("SELECT * FROM menu WHERE tersedia = TRUE AND id_menu IN ($tanda) ORDER BY id_menu");
+    $stmt  = $pdo->prepare("SELECT * FROM menu WHERE id_menu IN ($tanda) ORDER BY id_menu");
     $stmt->execute($id);
 
     foreach ($stmt->fetchAll() as $menu) {

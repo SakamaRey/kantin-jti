@@ -70,7 +70,7 @@ kantin-jti/
    - Jika menambahkan akun `admin` secara manual ke tabel `users`, pastikan kolom `password` dan `security_answer` disimpan dalam bentuk hash bcrypt (`password_hash()`), serta kolom `no_hp` hanya berisi angka.
 
 4. **Konfigurasi Koneksi Database**
-   Salin `.env.example` dan atur variabel lingkungan berikut sesuai server PostgreSQL Anda:
+   Salin `.env.example` menjadi `.env` (file `.env` otomatis diabaikan oleh `.gitignore` dan dibaca otomatis oleh `config/koneksi.php`), atau atur variabel lingkungan berikut di server/hosting Anda:
    - `DB_HOST`
    - `DB_PORT` (default `5432`)
    - `DB_NAME`
@@ -99,6 +99,17 @@ kantin-jti/
    - Hubungkan repositori GitHub (`main`) ke proyek **EthioDeploy** (`composer.json` otomatis menyiapkan runtime PHP `^8.2` dan ekstensi `pdo_pgsql`).
    - Masukkan `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, dan `DB_SSLMODE` (lihat `.env.example`) pada menu **Environment Variables** di dasbor EthioDeploy.
    - Setiap *push* baru ke cabang `main` akan memicu *auto-deploy* ke domain produksi.
+
+---
+
+## Akun Uji
+
+Demi keamanan, kata sandi akun produksi tidak dicantumkan di repositori publik. Untuk menguji kedua peran aplikasi:
+
+| Peran | Halaman Masuk | Cara Pengujian |
+| :--- | :--- | :--- |
+| **Pelanggan (Mahasiswa)** | `/auth/login.php` | Buat akun baru langsung melalui tombol **Sign Up** (`/auth/daftar.php`), lalu masuk dengan username/email dan kata sandi yang baru dibuat. |
+| **Admin (Pengelola Kantin)** | `/admin/login.php` | Pada server live, gunakan akun uji `admin` (`admin@kantin.jti`); kata sandi uji diberikan terpisah kepada dosen penguji. Untuk pengujian lokal, masukkan akun dengan `role = 'admin'` ke tabel `users` (gunakan `password_hash()` untuk kolom `password` dan `security_answer`, serta `no_hp` berisi angka saja). |
 
 ---
 
